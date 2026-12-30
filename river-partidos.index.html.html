@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>River, partido a partido</title>
+<meta name="claude:search" content="Página de hinchas, no oficial, con partidos históricos de River Plate ordenados por década y año. Se puede filtrar por competición, buscar videos y sumar partidos propios.">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--tx:#161616;--mu:#666;--rj:#d5001c;--ln:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141414;--tx:#f4f4f4;--mu:#aaa;--rj:#ff4355;--ln:#333}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141414;--tx:#f4f4f4;--mu:#aaa;--rj:#ff4355;--ln:#333}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 'Source Sans 3',sans-serif}
+header{background:linear-gradient(to bottom right,#fff 40%,#d5001c 40% 62%,#fff 62%);padding:48px 20px;color:#161616}
+h1,h2,h3{font-family:Oswald,sans-serif;margin:0}
+h1{font-size:2.4rem;max-width:760px;margin:auto;text-shadow:0 0 8px #fff,0 0 8px #fff}
+main{max-width:760px;margin:auto;padding:16px 20px 40px}
+button,input,select{font:inherit;padding:7px 12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:4px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--rj);border-color:var(--rj);color:var(--bg)}
+nav,form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+h2{font-size:2rem;color:var(--rj);border-bottom:4px solid var(--rj);margin-top:32px}
+h3{margin-top:18px}
+article{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+small{display:block;color:var(--mu)}
+a{color:var(--rj);white-space:nowrap}
+#f{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;gap:0;margin:0;border-bottom:2px solid var(--ln)}
+#f button{border:0;border-bottom:4px solid transparent;border-radius:0;white-space:nowrap;padding:12px 14px;background:none;color:var(--tx)}
+#f button[aria-pressed=true]{border-bottom-color:var(--rj);color:var(--rj);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>El Corazón de River</h1></header>
+<nav id="f" aria-label="Competiciones"></nav>
+<main>
+<p>Página de hinchas, no oficial.</p>
+<div id="l"></div>
+<h2>Sumar un partido</h2>
+<form id="n">
+<input name="d" type="date" required aria-label="Fecha">
+<input name="p" required placeholder="River 2-0 Rival" aria-label="Partido y resultado">
+<select name="c" aria-label="Competición"></select>
+<button>Agregar partido</button>
+</form>
+<small>Los partidos que agregues se guardan solo en este navegador.</small>
+</main>
+<script>
+const C=["Liga","Copas nacionales","Libertadores","Otras internacionales","Mundial e Intercontinental"];
+const base=[
+["1975-08-14","River 1-0 Argentinos Juniors",0,"Metropolitano, fin de 18 años sin títulos"],
+["1986-10-29","River 1-0 América de Cali",2,"Final, vuelta"],
+["1986-12-14","River 1-0 Steaua Bucarest",4,"Intercontinental"],
+["1996-06-26","River 2-0 América de Cali",2,"Final, vuelta"],
+["1996-11-26","Juventus 1-0 River",4,"Intercontinental"],
+["1997-12-17","River 2-1 São Paulo",3,"Supercopa, final"],
+["2014-12-10","River 2-0 Atlético Nacional",3,"Sudamericana, final"],
+["2015-08-05","River 3-0 Tigres",2,"Final, vuelta"],
+["2015-12-20","Barcelona 3-0 River",4,"Mundial de Clubes, final"],
+["2018-03-14","River 2-0 Boca",1,"Supercopa Argentina"],
+["2018-12-09","River 3-1 Boca",2,"Final en Madrid"],
+["2019-05-30","River 3-0 Athletico Paranaense",3,"Recopa, vuelta"],
+["2019-11-23","Flamengo 2-1 River",2,"Final en Lima"],
+["2021-12-18","River 4-0 Colón",1,"Trofeo de Campeones"],
+["2023-12-22","River 2-0 Rosario Central",1,"Trofeo de Campeones"],
+["2024-03-13","River 2-1 Estudiantes",1,"Supercopa Argentina"],
+...["River 1-2 Belgrano","Estudiantes 0-2 River","Tigre 2-3 River","River 0-0 San Lorenzo","Colón 1-1 River","River 3-3 Newell's","Vélez 2-0 River","River 0-1 Racing","Arsenal 0-4 River","River 5-0 Godoy Cruz","Quilmes 1-0 River","River 2-2 Boca","All Boys 0-0 River","River 2-0 Unión","Atlético de Rafaela 0-0 River","River 0-0 Argentinos Juniors","Independiente 2-2 River","River 1-0 Lanús","San Martín (SJ) 0-2 River"].map((p,i)=>["2012-F"+String(i+1).padStart(2,"0"),p,0,"Torneo Inicial"])];
+const K="river-partidos";let mios=[],sel=-1;
+try{mios=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+function pintar(){
+f.textContent="";l.textContent="";
+["Todas",...C].forEach((n,i)=>{const b=el("button",n,f);b.setAttribute("aria-pressed",sel===i-1);b.onclick=()=>{sel=i-1;pintar()}});
+let dec,an;
+const lista=[...base,...mios].filter(m=>sel<0||m[2]===sel).sort((a,b)=>a[0].localeCompare(b[0]));
+if(!lista.length)el("p","Todavía no hay partidos acá. Sumá el primero abajo.",l);
+lista.forEach(([d,p,c,x])=>{
+const y=d.slice(0,4),de=y.slice(0,3)+"0";
+if(de!==dec){el("h2","Década de "+de,l);dec=de}
+if(y!==an){el("h3",y,l);an=y}
+const a=el("article","",l),i=el("div","",a);
+el("strong",p,i);const fe=d.includes("-F");
+el("small",(fe?"Fecha "+Number(d.slice(6)):d.split("-").reverse().join("/"))+", "+C[c]+(x?". "+x:""),i);
+if(fe)return;
+const v=el("a","Buscar video",a);v.href="https://www.youtube.com/results?search_query="+encodeURIComponent(p+" "+y);v.target="_blank";v.rel="noopener";
+});
+}
+C.forEach((x,i)=>n.c.add(new Option(x,i)));
+n.onsubmit=e=>{e.preventDefault();mios.push([n.d.value,n.p.value,+n.c.value,""]);try{localStorage.setItem(K,JSON.stringify(mios))}catch(e){}sel=-1;n.reset();pintar()};
+pintar();
+</script>
+</body>
+</html>
